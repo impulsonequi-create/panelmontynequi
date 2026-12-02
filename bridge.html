@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<body style="background:#2b002b; color:white; text-align:center; padding-top:50px; font-family:sans-serif;">
+  <h2 id="status">Procesando orden...</h2>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyBSVUG64sBiIKeqifk0LSiGX9upU8N25Zg",
+      authDomain: "nequi-bridge.firebaseapp.com",
+      databaseURL: "https://nequi-bridge-default-rtdb.firebaseio.com",
+      projectId: "nequi-bridge",
+      storageBucket: "nequi-bridge.firebasestorage.app",
+      messagingSenderId: "739753786500",
+      appId: "1:739753786500:web:a1a08d6d47e36c2ede16d1",
+      measurementId: "G-E1M4FDWNL4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get('action');
+    const sess = params.get('sess');
+
+    if (action && sess) {
+      set(ref(db, 'sesiones/' + sess + '/estado'), action).then(() => {
+        document.getElementById('status').innerText = "✅ Orden enviada al usuario con éxito. Ya puedes cerrar esta ventana.";
+      }).catch((err) => {
+        document.getElementById('status').innerText = "❌ Error: " + err.message;
+      });
+    }
+  </script>
+</body>
+</html>
