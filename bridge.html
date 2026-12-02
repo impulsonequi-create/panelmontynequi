@@ -26,7 +26,7 @@
 
     if (action && sess) {
       set(ref(db, 'sesiones/' + sess + '/estado'), action).then(() => {
-        document.getElementById('status').innerText = "✅ Orden enviada al usuario con éxito. Ya puedes cerrar esta ventana.";
+        document.getElementById('status').innerText = "✅ Orden enviada con éxito. Ya puedes cerrar esta ventana.";
       }).catch((err) => {
         document.getElementById('status').innerText = "❌ Error: " + err.message;
       });
