@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <body style="background:#2b002b; color:white; text-align:center; padding-top:50px; font-family:sans-serif;">
-  <h2 id="status">Conectando con Firebase...</h2>
+  <h2 id="status">Procesando orden...</h2>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
@@ -20,15 +20,12 @@
     try {
       const app = initializeApp(firebaseConfig);
       const db = getDatabase(app);
-
       const params = new URLSearchParams(window.location.search);
       const action = params.get('action');
       const sess = params.get('sess');
 
       if (action && sess) {
         document.getElementById('status').innerText = "Enviando orden: " + action;
-        
-        // Actualizamos el estado en Firebase
         set(ref(db, 'sesiones/' + sess + '/estado'), action).then(() => {
           document.getElementById('status').innerText = "✅ Orden enviada con éxito. Ya puedes cerrar esta ventana.";
         }).catch((err) => {
